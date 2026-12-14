@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ניהול האפליקציות</title>
+<meta name="theme-color" content="#1d2433">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<style>
+:root{
+  --bg:#f4f3ef; --card:#fff; --ink:#1d2433; --ink2:#5b6273; --ink3:#8b91a0; --line:#e4e2dc;
+  --accent:#2d5bd7; --accent-soft:#e8eefc; --good:#1f7a4a; --good-soft:#e3f3ea; --warn:#9a6200; --warn-soft:#fdf1dc;
+  --bad:#b3261e; --bad-soft:#fbe6e4; --radius:14px; --shadow:0 1px 2px rgba(20,25,40,.06),0 2px 10px rgba(20,25,40,.04);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#14171f; --card:#1d212b; --ink:#eceef3; --ink2:#aab0bf; --ink3:#7d8496; --line:#2c3140;
+  --accent:#7d9cf0; --accent-soft:#232c45; --good:#5cc690; --good-soft:#1b3326; --warn:#e0b25a; --warn-soft:#3a2f1a;
+  --bad:#f08a80; --bad-soft:#3d2220; --shadow:none;}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Rubik,Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--accent)}
+header{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff;padding:12px 16px calc(0px);}
+@media (prefers-color-scheme:dark){header{background:#0d1017}}
+.hrow{display:flex;align-items:center;gap:10px;max-width:1150px;margin:0 auto}
+.logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#6f8ff5,#2d5bd7);display:grid;place-items:center;font-weight:800}
+h1{font-size:18px;margin:0;flex:1}
+nav{display:flex;gap:4px;max-width:1150px;margin:8px auto 0;overflow-x:auto}
+nav button{background:none;border:0;color:#c9cfdc;padding:9px 14px;border-radius:10px 10px 0 0;cursor:pointer;white-space:nowrap}
+nav button.on{background:var(--bg);color:var(--ink);font-weight:600}
+main{max-width:1150px;margin:0 auto;padding:18px 16px 80px}
+.btn{border:1px solid var(--line);background:var(--card);padding:8px 14px;border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--ink);white-space:nowrap}
+.btn:hover{border-color:var(--ink3)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.danger{color:var(--bad)}
+.btn.sm{padding:4px 10px;font-size:13px;border-radius:8px}
+.ghost{background:none;border:0;cursor:pointer;color:var(--ink2);padding:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
+.appcard{cursor:pointer;position:relative;overflow:hidden;transition:transform .12s}
+.appcard:hover{transform:translateY(-2px)}
+.appcard .bar{position:absolute;inset:0 0 auto 0;height:5px}
+.appcard h3{margin:4px 0 2px;font-size:17px}
+.muted{color:var(--ink2)} .faint{color:var(--ink3);font-size:13px}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:2px 9px;border-radius:99px;font-weight:600;white-space:nowrap}
+.b-good{background:var(--good-soft);color:var(--good)} .b-bad{background:var(--bad-soft);color:var(--bad)}
+.b-warn{background:var(--warn-soft);color:var(--warn)} .b-info{background:var(--accent-soft);color:var(--accent)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.stat .n{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.stat .l{font-size:12px;color:var(--ink3)}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sp{flex:1}
+.section{margin-top:18px}
+.section>h2,.card h2{font-size:16px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:right;font-weight:600;color:var(--ink3);font-size:12px;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.tablewrap{overflow-x:auto}
+input[type=text],input[type=date],input[type=url],input[type=password],input[type=number],select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:7px 10px;width:100%}
+textarea{min-height:70px}
+label.f{display:block;font-size:13px;color:var(--ink2);margin-bottom:10px}
+label.f>span{display:block;margin-bottom:3px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.switch{position:relative;width:42px;height:24px;flex:none;display:inline-block}
+.switch input{opacity:0;width:0;height:0}
+.switch i{position:absolute;inset:0;background:var(--line);border-radius:99px;cursor:pointer;transition:.15s}
+.switch i:before{content:"";position:absolute;width:18px;height:18px;right:3px;top:3px;background:#fff;border-radius:50%;transition:.15s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.switch input:checked+i{background:var(--good)}
+.switch input:checked+i:before{transform:translateX(-18px)}
+.switch.red input:checked+i{background:var(--bad)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:var(--card);padding:7px 12px;cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--card)}
+.code{font-family:ui-monospace,Consolas,monospace;letter-spacing:.5px;background:var(--bg);padding:2px 8px;border-radius:6px;direction:ltr;display:inline-block}
+.chart{position:relative;margin-top:6px;max-width:900px}
+.chart svg{width:100%;height:auto;display:block;overflow:visible}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--card);font-size:12px;padding:5px 9px;border-radius:8px;white-space:nowrap;transform:translate(50%,-110%);opacity:0;transition:opacity .1s}
+.empty{text-align:center;padding:26px;color:var(--ink3)}
+.login{max-width:360px;margin:12vh auto;text-align:center}
+.login .logo{width:56px;height:56px;font-size:26px;margin:0 auto 14px;border-radius:16px;color:#fff}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 18px;border-radius:12px;z-index:50;opacity:0;transition:.2s;pointer-events:none}
+.toast.show{opacity:1}
+dialog{border:0;border-radius:18px;padding:0;max-width:560px;width:calc(100% - 24px);background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(10,14,24,.45)}
+dialog .dh{padding:16px 18px 6px;font-weight:700;font-size:17px}
+dialog .db{padding:8px 18px}
+dialog .df{padding:12px 18px 16px;display:flex;gap:8px;justify-content:flex-start}
+.back{background:none;border:0;cursor:pointer;color:var(--accent);padding:0;margin-bottom:10px}
+.apphead{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.dot{width:48px;height:48px;border-radius:13px;flex:none;display:grid;place-items:center;color:#fff;font-weight:800;font-size:20px}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.hidden{display:none!important}
+pre.snip{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;direction:ltr;text-align:left;overflow-x:auto;font-size:12.5px;margin:6px 0}
+.perm-chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:99px;padding:2px 4px 2px 10px;font-size:12.5px;margin:2px;cursor:pointer;background:var(--card)}
+.perm-chip.on{background:var(--good-soft);border-color:transparent;color:var(--good)}
+.perm-chip.off{background:var(--bad-soft);border-color:transparent;color:var(--bad);text-decoration:line-through}
+@media (max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}td,th{padding:6px 5px}}
+</style>
+</head>
+<body>
+<div id="loginView" class="login hidden">
+  <div class="logo">▦</div>
+  <h2 style="margin:0 0 4px">ניהול האפליקציות</h2>
+  <p class="muted" style="margin:0 0 18px">הקלד את קוד המנהל</p>
+  <input id="loginCode" type="password" inputmode="numeric" autocomplete="current-password" style="text-align:center;font-size:20px;letter-spacing:4px">
+  <button class="btn primary" id="loginBtn" style="width:100%;justify-content:center;margin-top:10px;padding:11px">כניסה</button>
+  <div id="loginErr" style="color:var(--bad);margin-top:10px;min-height:22px"></div>
+</div>
+
+<div id="appView" class="hidden">
+<header>
+  <div class="hrow"><div class="logo">▦</div><h1>ניהול האפליקציות</h1>
+    <button class="ghost" style="color:#c9cfdc" id="refreshBtn" title="רענון">⟳</button>
+    <button class="ghost" style="color:#c9cfdc" id="logoutBtn">יציאה</button></div>
+  <nav>
+    <button data-tab="apps" class="on">אפליקציות</button>
+    <button data-tab="clients">לקוחות ומנויים</button>
+    <button data-tab="codes">קודים והרשאות</button>
+    <button data-tab="settings">הגדרות</button>
+  </nav>
+</header>
+<main id="main"></main>
+</div>
+<div class="toast" id="toast"></div>
+<dialog id="dlg"><form method="dialog" id="dlgForm"><div class="dh" id="dlgTitle"></div><div class="db" id="dlgBody"></div>
+  <div class="df"><button class="btn primary" value="ok" id="dlgOk">שמירה</button><button class="btn" value="cancel" formnovalidate>ביטול</button><span class="sp"></span><span id="dlgExtra"></span></div></form></dialog>
+
+<script>
+'use strict';
+const API = 'https://kymvnwxvooouwtfsvrue.supabase.co/functions/v1/hub';
+const HUBJS = 'https://avigadyair.github.io/apps-hub/hub.js';
+let CODE = localStorage.getItem('hub.code') || '';
+let TAB = 'apps', CUR = null;
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtN = n => Number(n || 0).toLocaleString('he-IL');
+const DAY = 864e5;
+function fmtDate(d, withTime) { if (!d) return '—'; const x = new Date(d);
+  return x.toLocaleDateString('he-IL', {day:'numeric', month:'numeric', year:'2-digit'}) + (withTime ? ' ' + x.toLocaleTimeString('he-IL', {hour:'2-digit', minute:'2-digit'}) : ''); }
+function ago(d) { if (!d) return '—'; const s = (Date.now() - new Date(d)) / 1000;
+  if (s < 90) return 'עכשיו'; if (s < 3600) return `לפני ${Math.round(s/60)} דק׳`; if (s < 86400) return `לפני ${Math.round(s/3600)} שע׳`;
+  if (s < 86400*30) return `לפני ${Math.round(s/86400)} ימים`; return fmtDate(d); }
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 2200); }
+async function call(action, data) {
+  const r = await fetch(API + '/admin', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({code: CODE, action, data})});
+  const j = await r.json().catch(() => ({error: 'שגיאת תקשורת'}));
+  if (r.status === 401) { logout(); throw new Error(j.error); }
+  if (j.error) { toast(j.error); throw new Error(j.error); }
+  return j;
+}
+function copy(t) { navigator.clipboard.writeText(t).then(() => toast('הועתק')); }
+const PLAT = {'android-app':'אפליקציית אנדרואיד', pwa:'מותקן ממסך הבית', 'android-web':'דפדפן באנדרואיד', 'ios-web':'דפדפן באייפון', web:'דפדפן מחשב'};
+const EV = {first_open:'כניסה ראשונה', open:'כניסה', install:'התקנה', download:'הורדת APK', login:'הפעלה בקוד'};
+const dlLink = id => `${API}/dl/${encodeURIComponent(id)}`;
+function accessState(acc) {
+  if (!acc) return {cls:'b-info', t:'אין'};
+  if (acc.blocked) return {cls:'b-bad', t:'חסום'};
+  if (!acc.until) return {cls:'b-good', t:'ללא הגבלה'};
+  const left = (new Date(acc.until) - Date.now()) / DAY;
+  if (left < 0) return {cls:'b-bad', t:'פג תוקף'};
+  if (left < 7) return {cls:'b-warn', t:`עוד ${Math.ceil(left)} ימים`};
+  return {cls:'b-good', t:`עד ${fmtDate(acc.until)}`};
+}
+
+/* ---------- כניסה ---------- */
+async function login() {
+  CODE = $('#loginCode').value.trim(); $('#loginErr').textContent = '';
+  try { await call('login'); localStorage.setItem('hub.code', CODE); start(); }
+  catch (e) { $('#loginErr').textContent = e.message; }
+}
+function logout() { CODE = ''; localStorage.removeItem('hub.code'); $('#appView').classList.add('hidden'); $('#loginView').classList.remove('hidden'); }
+$('#loginBtn').onclick = login; $('#loginCode').onkeydown = e => e.key === 'Enter' && login();
+$('#logoutBtn').onclick = logout;
+$('#refreshBtn').onclick = () => route();
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => { location.hash = b.dataset.tab; });
+function start() { $('#loginView').classList.add('hidden'); $('#appView').classList.remove('hidden'); route(); }
+window.addEventListener('hashchange', route);
+function route() {
+  const h = decodeURIComponent(location.hash.slice(1)) || 'apps';
+  const [tab, id] = h.split('/');
+  TAB = tab; document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  $('#main').innerHTML = '<div class="empty">טוען…</div>';
+  ({apps: () => id ? appPage(id) : appsPage(), clients: clientsPage, codes: codesPage, settings: settingsPage}[tab] || appsPage)();
+}
+
+/* ---------- דיאלוג ---------- */
+function dialog(title, html, onOk, {okText = 'שמירה', extra = ''} = {}) {
+  const d = $('#dlg'); $('#dlgTitle').textContent = title; $('#dlgBody').innerHTML = html; $('#dlgOk').textContent = okText;
+  $('#dlgExtra').innerHTML = extra;
+  d.onclose = async () => { if (d.returnValue === 'ok') { try { await onOk($('#dlgBody')); } catch (e) {} } };
+  d.returnValue = ''; d.showModal(); return d;
+}
+const field = (label, name, val = '', type = 'text', attrs = '') => `<label class="f"><span>${label}</span><input type="${type}" name="${name}" value="${esc(val)}" ${attrs}></label>`;
+const val = (root, n) => root.querySelector(`[name="${n}"]`).value.trim();
+
+/* ---------- אפליקציות ---------- */
+async function appsPage() {
+  const d = await call('overview');
+  const by = id => ({devs: d.devs.filter(x => x.app_id === id), ev: d.events.filter(x => x.app_id === id), dl: d.downloads.filter(x => x.app_id === id).length});
+  const active7 = devs => devs.filter(x => Date.now() - new Date(x.last_seen) < 7 * DAY).length;
+  const tot = {apps: d.apps.length, devs: d.devs.length, act: active7(d.devs), dl: d.downloads.length};
+  $('#main').innerHTML = `
+    <div class="kv" style="margin-bottom:16px">
+      ${[['אפליקציות', tot.apps], ['מכשירים', tot.devs], ['פעילים השבוע', tot.act], ['הורדות APK', tot.dl], ['לקוחות', d.clientCount]]
+        .map(([l, n]) => `<div class="card stat" style="padding:12px 14px"><div class="n">${fmtN(n)}</div><div class="l">${l}</div></div>`).join('')}
+    </div>
+    <div class="row" style="margin-bottom:12px"><h2 style="margin:0;font-size:17px">כל האפליקציות</h2><span class="sp"></span>
+      <button class="btn primary" id="newApp">+ אפליקציה חדשה</button></div>
+    <div class="grid">${d.apps.map(a => { const s = by(a.id); return `
+      <div class="card appcard" data-id="${esc(a.id)}">
+        <div class="bar" style="background:${esc(a.color)}"></div>
+        <div class="row"><h3>${esc(a.name)}</h3><span class="sp"></span>
+          ${a.status === 'blocked' ? '<span class="badge b-bad">חסומה</span>' : '<span class="badge b-good">פעילה</span>'}
+          ${a.access_mode === 'restricted' ? '<span class="badge b-info">בקוד הפעלה</span>' : ''}</div>
+        <div class="faint">${esc(a.description)}</div>
+        <div class="stats">
+          <div class="stat"><div class="n">${fmtN(s.devs.length)}</div><div class="l">מכשירים</div></div>
+          <div class="stat"><div class="n">${fmtN(s.devs.filter(x => x.installed).length)}</div><div class="l">התקנות</div></div>
+          <div class="stat"><div class="n">${fmtN(s.ev.filter(x => x.type === 'open' || x.type === 'first_open').length)}</div><div class="l">כניסות (30 יום)</div></div>
+          <div class="stat"><div class="n">${fmtN(s.dl)}</div><div class="l">הורדות</div></div>
+        </div>
+        <div class="row" style="margin-top:12px">
+          ${a.site_url ? `<a class="btn sm" href="${esc(a.site_url)}" target="_blank" onclick="event.stopPropagation()">🌐 לאתר</a>` : ''}
+          ${a.apk_url ? `<a class="btn sm" href="${dlLink(a.id)}?via=admin" onclick="event.stopPropagation()">⬇ APK</a>` : ''}
+          <span class="sp"></span><span class="faint">${s.devs.length ? 'פעילות אחרונה ' + ago(s.devs.map(x => x.last_seen).sort().pop()) : 'עדיין לא מחוברת'}</span>
+        </div>
+      </div>`; }).join('')}</div>`;
+  document.querySelectorAll('.appcard').forEach(c => c.onclick = () => location.hash = 'apps/' + c.dataset.id);
+  $('#newApp').onclick = () => editApp(null);
+}
+
+function editApp(a) {
+  const isNew = !a; a = a || {color: '#3b6fd8', status: 'active', access_mode: 'open', sort: 100};
+  dialog(isNew ? 'אפליקציה חדשה' : 'עריכת פרטי האפליקציה', `
+    <div class="two">${field('שם', 'name', a.name, 'text', 'required')}
+    ${field('מזהה קבוע (אנגלית, בלי רווחים)', 'id', a.id, 'text', (isNew ? 'required pattern="[a-z0-9-]+"' : 'readonly') + ' dir="ltr"')}</div>
+    ${field('תיאור קצר', 'description', a.description)}
+    ${field('כתובת האתר', 'site_url', a.site_url, 'url', 'dir="ltr"')}
+    ${field('קישור לקובץ APK העדכני', 'apk_url', a.apk_url, 'url', 'dir="ltr"')}
+    <div class="two">${field('מאגר GitHub', 'repo', a.repo, 'text', 'dir="ltr"')}
+    <label class="f"><span>צבע</span><input type="color" name="color" value="${esc(a.color)}" style="width:100%;height:38px;border:0;background:none"></label></div>
+    <div class="two">${field('סדר הצגה', 'sort', a.sort, 'number')}<span></span></div>
+    <label class="f"><span>הערות</span><textarea name="notes">${esc(a.notes)}</textarea></label>`,
+    async b => {
+      const data = {id: val(b, 'id'), name: val(b, 'name'), description: val(b, 'description'), site_url: val(b, 'site_url'), apk_url: val(b, 'apk_url'),
+        repo: val(b, 'repo'), color: val(b, 'color'), sort: Number(val(b, 'sort')) || 100, notes: val(b, 'notes')};
+      if (isNew) Object.assign(data, {status: 'active', access_mode: 'open'});
+      const r = await call('app_save', data); toast('נשמר'); location.hash = 'apps/' + r.id; route();
+    });
+}
+
+function dailyChart(events, days = 30) {
+  const buckets = []; const t0 = new Date(); t0.setHours(0,0,0,0);
+  for (let i = days - 1; i >= 0; i--) buckets.push({d: new Date(t0 - i * DAY), n: 0});
+  events.filter(e => e.type === 'open' || e.type === 'first_open').forEach(e => {
+    const i = days - 1 - Math.floor((t0 - new Date(new Date(e.at).setHours(0,0,0,0))) / DAY); if (buckets[i]) buckets[i].n++; });
+  const max = Math.max(4, ...buckets.map(b => b.n)), W = 600, H = 130, bw = W / days;
+  const step = max <= 4 ? 1 : Math.ceil(max / 4);
+  let grid = ''; for (let v = step; v <= max; v += step) { const y = H - v / max * H; grid += `<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-width="1"/><text x="${W + 4}" y="${y + 4}" font-size="10" fill="var(--ink3)">${v}</text>`; }
+  const bars = buckets.map((b, i) => { const h = b.n / max * H; const x = W - (i + 1) * bw;
+    return `<g data-i="${i}"><rect x="${x}" y="0" width="${bw}" height="${H}" fill="transparent"/>${b.n ? `<path d="M${x+1},${H} v${-Math.max(h-4,0)} q0,-4 4,-4 h${bw-10} q4,0 4,4 v${Math.max(h-4,0)} z" fill="var(--accent)"/>` : ''}</g>`; }).join('');
+  const labels = [0, 7, 14, 21, 29].map(i => `<text x="${W - (i + .5) * bw}" y="${H + 14}" font-size="10" fill="var(--ink3)" text-anchor="middle">${buckets[i].d.getDate()}/${buckets[i].d.getMonth()+1}</text>`).join('');
+  const html = `<div class="chart"><svg viewBox="0 0 ${W + 24} ${H + 18}">${grid}<line x1="0" x2="${W}" y1="${H}" y2="${H}" stroke="var(--ink3)"/>${bars}${labels}</svg><div class="tip"></div></div>`;
+  setTimeout(() => { const c = document.querySelector('.chart'); if (!c) return; const tip = c.querySelector('.tip');
+    c.querySelectorAll('g[data-i]').forEach(g => { g.onmouseenter = g.ontouchstart = () => { const b = buckets[g.dataset.i]; const r = g.getBoundingClientRect(), cr = c.getBoundingClientRect();
+      tip.textContent = `${b.d.toLocaleDateString('he-IL', {weekday:'short', day:'numeric', month:'numeric'})}: ${b.n} כניסות`; tip.style.left = (r.left - cr.left + r.width / 2) + 'px'; tip.style.top = '30px'; tip.style.opacity = 1; };
+      g.onmouseleave = () => tip.style.opacity = 0; }); });
+  return html;
+}
+
+function permChips(defs, own, onToggle) {
+  // own: {key:true/false} – לחיצה עוברת: ברירת מחדל ← מותר ← אסור ← ברירת מחדל
+  if (!defs.length) return '<span class="faint">אין הרשאות מוגדרות</span>';
+  return defs.map(p => { const v = own?.[p.key]; const cls = v === true ? 'on' : v === false ? 'off' : '';
+    return `<span class="perm-chip ${cls}" data-k="${esc(p.key)}" title="${v === undefined ? 'ברירת מחדל: ' + (p.default_on ? 'מותר' : 'אסור') : ''}">${esc(p.label)} ${v === undefined ? '<span class="faint">(' + (p.default_on ? '✓' : '✗') + ')</span>' : v ? '✓' : '✗'}&nbsp;</span>`; }).join('');
+}
+function cyclePerm(obj, k) { obj = {...(obj || {})}; if (obj[k] === undefined) obj[k] = true; else if (obj[k] === true) obj[k] = false; else delete obj[k]; return obj; }
+
+async function appPage(id) {
+  const d = await call('app', {id}); CUR = d; const a = d.app;
+  const cname = cid => d.clients.find(c => c.id === cid)?.name || '';
+  const ev30 = d.events.filter(e => Date.now() - new Date(e.at) < 30 * DAY);
+  const opens = ev30.filter(e => e.type === 'open' || e.type === 'first_open').length;
+  const installs = d.devices.filter(x => x.installed).length;
+  const act7 = d.devices.filter(x => Date.now() - new Date(x.last_seen) < 7 * DAY).length;
+  const snippet = `<script src="${HUBJS}" data-app="${a.id}" defer><\/script>`;
+  $('#main').innerHTML = `
+  <button class="back" onclick="location.hash='apps'">→ כל האפליקציות</button>
+  <div class="card">
+    <div class="apphead">
+      <div class="dot" style="background:${esc(a.color)}">${esc(a.name.slice(0, 1))}</div>
+      <div style="flex:1;min-width:200px"><h2 style="margin:0 0 2px;font-size:21px">${esc(a.name)}</h2><div class="muted">${esc(a.description)}</div>
+        <div class="faint" style="margin-top:4px" dir="ltr">${esc(a.id)}${a.repo ? ' · ' + esc(a.repo) : ''}</div></div>
+      <div class="row">
+        ${a.site_url ? `<a class="btn" href="${esc(a.site_url)}" target="_blank">🌐 לאתר</a>` : ''}
+        ${a.apk_url ? `<a class="btn" href="${dlLink(a.id)}?via=admin">⬇ הורדת APK</a><button class="btn" id="copyDl" title="קישור הורדה לשליחה – כל הורדה נספרת">🔗 קישור הורדה</button>` : ''}
+        <button class="btn" id="editApp">✎ עריכה</button>
+      </div>
+    </div>
+    <div class="kv" style="margin-top:16px">
+      ${[['מכשירים', d.devices.length], ['התקנות', installs], ['פעילים השבוע', act7], ['כניסות ב-30 יום', opens], ['הורדות APK', d.dlTotal]]
+        .map(([l, n]) => `<div class="stat"><div class="n">${fmtN(n)}</div><div class="l">${l}</div></div>`).join('')}
+    </div>
+    <div class="faint" style="margin-top:12px">כניסות ביום – 30 הימים האחרונים</div>
+    ${dailyChart(d.events)}
+  </div>
+
+  <div class="section card">
+    <h2>מצב וגישה</h2>
+    <div class="row" style="gap:14px">
+      <label class="row" style="gap:8px"><span class="switch red"><input type="checkbox" id="appBlocked" ${a.status === 'blocked' ? 'checked' : ''}><i></i></span>
+        <b>${a.status === 'blocked' ? 'האפליקציה חסומה לכולם' : 'האפליקציה פעילה'}</b></label>
+      <span class="sp"></span>
+      <span class="muted">מי יכול להשתמש:</span>
+      <div class="seg" id="modeSeg"><button data-m="open" class="${a.access_mode === 'open' ? 'on' : ''}">כולם</button><button data-m="restricted" class="${a.access_mode === 'restricted' ? 'on' : ''}">רק עם קוד הפעלה</button></div>
+    </div>
+    <label class="f" style="margin-top:10px"><span>ההודעה שתוצג כשהאפליקציה חסומה</span>
+      <input type="text" id="blockMsg" value="${esc(a.block_message)}" placeholder="האפליקציה אינה זמינה כרגע"></label>
+    <div class="faint">"רק עם קוד הפעלה": מי שלא קיבל גישה (בלשונית למטה) יתבקש להקליד קוד. מתאים לאפליקציה בתשלום.</div>
+  </div>
+
+  <div class="section card">
+    <h2>לקוחות עם גישה <span class="sp"></span><button class="btn sm primary" id="addAccess">+ מתן גישה</button></h2>
+    ${d.access.length ? `<div class="tablewrap"><table><tr><th>לקוח</th><th>מצב</th><th>תוקף</th><th>קוד הפעלה</th><th>הרשאות</th><th></th></tr>
+      ${d.access.map(x => { const s = accessState(x); return `<tr data-c="${x.client_id}">
+        <td><b>${esc(cname(x.client_id))}</b><div class="faint">${d.devices.filter(v => v.client_id === x.client_id).length} מכשירים</div></td>
+        <td><span class="badge ${s.cls}">${s.t}</span></td>
+        <td><div class="row" style="gap:4px"><button class="btn sm" data-ext="30">+חודש</button><button class="btn sm" data-ext="365">+שנה</button><button class="btn sm" data-until>תאריך…</button></div></td>
+        <td><span class="code">${esc(x.pair_code)}</span> <button class="ghost" data-copy="${esc(x.pair_code)}" title="העתקה">⧉</button></td>
+        <td class="pc">${permChips(d.perms, x.perms)}</td>
+        <td><div class="row" style="gap:4px;justify-content:flex-end"><button class="btn sm ${x.blocked ? '' : 'danger'}" data-blk>${x.blocked ? 'שחרור' : 'חסימה'}</button><button class="ghost" data-del title="הסרת גישה">✕</button></div></td></tr>`; }).join('')}</table></div>`
+      : '<div class="empty">עדיין לא ניתנה גישה ללקוחות. כשהאפליקציה פתוחה לכולם אין צורך בזה.</div>'}
+  </div>
+
+  <div class="section card">
+    <h2>מכשירים <span class="faint" style="font-weight:400">${d.devices.length}</span></h2>
+    ${d.devices.length ? `<div class="tablewrap"><table><tr><th>שם</th><th>סוג</th><th>לקוח</th><th>כניסות</th><th>ראשון / אחרון</th><th>הרשאות אישיות</th><th>חסום</th><th></th></tr>
+      ${d.devices.map(v => `<tr data-d="${esc(v.device_id)}">
+        <td><input type="text" class="lbl" value="${esc(v.label)}" placeholder="${esc(v.device_id.slice(0, 8))}" style="min-width:110px"></td>
+        <td>${esc(PLAT[v.platform] || v.platform)}${v.installed ? ' <span class="badge b-info">מותקן</span>' : ''}</td>
+        <td><select class="cl" style="min-width:110px"><option value="">—</option>${d.clients.map(c => `<option value="${c.id}" ${c.id === v.client_id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></td>
+        <td>${fmtN(v.opens)}</td>
+        <td class="faint">${fmtDate(v.first_seen)}<br>${ago(v.last_seen)}</td>
+        <td class="pc">${permChips(d.perms, v.perms)}</td>
+        <td><label class="switch red"><input type="checkbox" class="blk" ${v.blocked ? 'checked' : ''}><i></i></label></td>
+        <td><button class="ghost" data-deldev title="מחיקה מהרשימה">✕</button></td></tr>`).join('')}</table></div>`
+      : `<div class="empty">אין עדיין מכשירים. מכשירים יופיעו כאן אחרי שהאפליקציה תחובר (ראה "חיבור" למטה) ומישהו ייכנס אליה.</div>`}
+  </div>
+
+  <div class="section two" style="gap:14px">
+    <div class="card"><h2>קודים <span class="sp"></span><button class="btn sm" id="addCode">+ קוד</button></h2>
+      ${d.codes.length ? d.codes.map(c => `<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)" data-code="${c.id}">
+        <div style="flex:1;min-width:0"><b>${esc(c.name)}</b><div class="faint">${esc(c.note)}</div></div>
+        ${c.value ? `<span class="code">${esc(c.value)}</span><button class="ghost" data-copy="${esc(c.value)}">⧉</button>` : '<span class="badge b-warn">חסר</span>'}
+        <button class="ghost" data-editcode>✎</button></div>`).join('') : '<div class="faint">אין קודים</div>'}
+    </div>
+    <div class="card"><h2>הרשאות באפליקציה <span class="sp"></span><button class="btn sm" id="addPerm">+ הרשאה</button></h2>
+      ${d.perms.length ? d.perms.map(p => `<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)" data-perm="${esc(p.key)}">
+        <div style="flex:1"><b>${esc(p.label)}</b> <span class="faint" dir="ltr">${esc(p.key)}</span></div>
+        <span class="badge ${p.default_on ? 'b-good' : 'b-bad'}">${p.default_on ? 'מותר לכולם' : 'רק למי שקיבל'}</span>
+        <button class="ghost" data-editperm>✎</button></div>`).join('') : '<div class="faint">אין הרשאות מוגדרות</div>'}
+      <div class="faint" style="margin-top:8px">לחיצה על הרשאה ליד לקוח או מכשיר: ברירת מחדל ← מותר ← אסור.</div>
+    </div>
+  </div>
+
+  <div class="section card"><h2>פעילות אחרונה</h2>
+    ${d.recent.length ? `<div class="tablewrap"><table><tr><th>מתי</th><th>מה</th><th>מכשיר</th></tr>${d.recent.slice(0, 25).map(e => {
+      const v = d.devices.find(x => x.device_id === e.device_id); return `<tr><td class="faint">${fmtDate(e.at, true)}</td><td>${esc(EV[e.type] || e.type)}</td><td>${esc(v?.label || (e.device_id || '').slice(0, 8) || '—')}</td></tr>`; }).join('')}</table></div>`
+      : '<div class="faint">אין פעילות עדיין</div>'}
+  </div>
+
+  <details class="section card"><summary style="cursor:pointer;font-weight:600">חיבור האפליקציה ללוח (לשימוש טכני)</summary>
+    <p class="muted">שורה אחת בדף הראשי של האפליקציה. היא מדווחת כניסות והתקנות, מפעילה חסימות ותוקף, ומחזירה הרשאות לאפליקציה.</p>
+    <pre class="snip">${esc(snippet)}</pre><button class="btn sm" id="copySnip">העתקה</button>
+    <pre class="snip">AppHub.ready.then(r =&gt; { if (AppHub.can('upload')) ... })</pre>
+    ${a.notes ? `<p class="muted" style="white-space:pre-wrap">${esc(a.notes)}</p>` : ''}
+    <button class="btn sm danger" id="delApp" style="margin-top:10px">מחיקת האפליקציה מהלוח</button>
+  </details>`;
+
+  const save = async (data, msg = 'נשמר') => { await call('app_save', {id: a.id, ...data}); toast(msg); appPage(id); };
+  $('#editApp').onclick = () => editApp(a);
+  $('#copyDl') && ($('#copyDl').onclick = () => copy(dlLink(a.id)));
+  $('#copySnip').onclick = () => copy(snippet);
+  $('#appBlocked').onchange = e => { if (e.target.checked && !confirm(`לחסום את "${a.name}" לכל המשתמשים?`)) { e.target.checked = false; return; }
+    save({status: e.target.checked ? 'blocked' : 'active', block_message: $('#blockMsg').value.trim()}, e.target.checked ? 'האפליקציה נחסמה' : 'האפליקציה פעילה'); };
+  $('#blockMsg').onchange = e => save({block_message: e.target.value.trim()});
+  document.querySelectorAll('#modeSeg button').forEach(b => b.onclick = () => {
+    if (b.dataset.m === 'restricted' && !confirm('מעכשיו רק מי שקיבל גישה יוכל להשתמש באפליקציה. להמשיך?')) return;
+    save({access_mode: b.dataset.m}); });
+  $('#delApp').onclick = async () => { if (!confirm(`למחוק את "${a.name}" מהלוח, כולל כל הנתונים שלה? אי אפשר לבטל.`)) return;
+    await call('app_delete', {id: a.id}); toast('נמחקה'); location.hash = 'apps'; };
+  document.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => copy(b.dataset.copy));
+
+  // גישת לקוחות
+  $('#addAccess').onclick = () => grantAccess(a.id, d.clients, d.access, () => appPage(id));
+  document.querySelectorAll('tr[data-c]').forEach(tr => { const cid = tr.dataset.c; const acc = d.access.find(x => x.client_id === cid);
+    const up = async data => { await call('access_save', {app_id: a.id, client_id: cid, ...data}); toast('עודכן'); appPage(id); };
+    tr.querySelectorAll('[data-ext]').forEach(b => b.onclick = () => { const base = acc.until && new Date(acc.until) > new Date() ? new Date(acc.until) : new Date();
+      const n = +b.dataset.ext; if (n === 30) base.setMonth(base.getMonth() + 1); else base.setFullYear(base.getFullYear() + 1); up({until: base.toISOString(), blocked: false}); });
+    tr.querySelector('[data-until]').onclick = () => untilDialog(acc.until, u => up({until: u}));
+    tr.querySelector('[data-blk]').onclick = () => up({blocked: !acc.blocked});
+    tr.querySelector('[data-del]').onclick = async () => { if (!confirm('להסיר את הגישה של הלקוח לאפליקציה?')) return; await call('access_delete', {app_id: a.id, client_id: cid}); appPage(id); };
+    tr.querySelectorAll('.perm-chip').forEach(ch => ch.onclick = () => up({perms: cyclePerm(acc.perms, ch.dataset.k)}));
+  });
+  // מכשירים
+  document.querySelectorAll('tr[data-d]').forEach(tr => { const did = tr.dataset.d; const v = d.devices.find(x => x.device_id === did);
+    const up = async (data, re) => { await call('device_save', {app_id: a.id, device_id: did, ...data}); toast('נשמר'); if (re) appPage(id); };
+    tr.querySelector('.lbl').onchange = e => up({label: e.target.value.trim()});
+    tr.querySelector('.cl').onchange = e => up({client_id: e.target.value || null});
+    tr.querySelector('.blk').onchange = e => up({blocked: e.target.checked});
+    tr.querySelector('[data-deldev]').onclick = async () => { if (!confirm('למחוק את המכשיר מהרשימה? (אם ייכנס שוב הוא יופיע מחדש)')) return; await call('device_delete', {app_id: a.id, device_id: did}); appPage(id); };
+    tr.querySelectorAll('.perm-chip').forEach(ch => ch.onclick = () => up({perms: cyclePerm(v.perms, ch.dataset.k)}, true));
+  });
+  // קודים והרשאות
+  $('#addCode').onclick = () => editCode({app_id: a.id}, () => appPage(id));
+  document.querySelectorAll('[data-code]').forEach(r => r.querySelector('[data-editcode]').onclick = () => editCode(d.codes.find(c => c.id === r.dataset.code), () => appPage(id)));
+  $('#addPerm').onclick = () => editPerm({app_id: a.id, default_on: false}, () => appPage(id));
+  document.querySelectorAll('[data-perm]').forEach(r => r.querySelector('[data-editperm]').onclick = () => editPerm(d.perms.find(p => p.key === r.dataset.perm), () => appPage(id)));
+}
+
+function untilDialog(cur, cb) {
+  dialog('תוקף הגישה', `${field('בתוקף עד (ריק = ללא הגבלה)', 'until', cur ? new Date(cur).toISOString().slice(0, 10) : '', 'date')}`,
+    b => { const v = val(b, 'until'); cb(v ? new Date(v + 'T23:59:59').toISOString() : null); });
+}
+
+function grantAccess(appId, clients, existing, done) {
+  const avail = clients.filter(c => !existing.some(x => x.client_id === c.id));
+  const in30 = new Date(Date.now() + 30 * DAY).toISOString().slice(0, 10);
+  dialog('מתן גישה ללקוח', `
+    <label class="f"><span>לקוח</span><select name="client"><option value="__new">+ לקוח חדש…</option>${avail.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></label>
+    <div id="newC">${field('שם הלקוח', 'cname')}${field('טלפון', 'cphone', '', 'text', 'dir="ltr"')}</div>
+    <label class="f"><span>תקופה</span><select name="period"><option value="30">חודש</option><option value="90">3 חודשים</option><option value="365">שנה</option><option value="0">ללא הגבלה</option><option value="custom">עד תאריך…</option></select></label>
+    <div id="cust" class="hidden">${field('עד תאריך', 'until', in30, 'date')}</div>
+    <div class="faint">אחרי השמירה יופיע קוד הפעלה. שולחים אותו ללקוח והוא מקליד אותו באפליקציה פעם אחת.</div>`,
+    async b => {
+      let cid = val(b, 'client');
+      if (cid === '__new') { const n = val(b, 'cname'); if (!n) return toast('חסר שם לקוח');
+        cid = (await call('client_save', {name: n, phone: val(b, 'cphone')})).id; }
+      const p = val(b, 'period'); let until = null;
+      if (p === 'custom') until = new Date(val(b, 'until') + 'T23:59:59').toISOString();
+      else if (p !== '0') { const t = new Date(); if (p === '30') t.setMonth(t.getMonth() + 1); else if (p === '90') t.setMonth(t.getMonth() + 3); else t.setFullYear(t.getFullYear() + 1); until = t.toISOString(); }
+      const r = await call('access_save', {app_id: appId, client_id: cid, until, blocked: false});
+      toast('קוד ההפעלה: ' + r.pair_code); done();
+    }, {okText: 'מתן גישה'});
+  const b = $('#dlgBody');
+  const sync = () => { b.querySelector('#newC').classList.toggle('hidden', val(b, 'client') !== '__new'); b.querySelector('#cust').classList.toggle('hidden', val(b, 'period') !== 'custom'); };
+  b.querySelector('[name=client]').onchange = sync; b.querySelector('[name=period]').onchange = sync; sync();
+}
+
+function editCode(c, done) {
+  dialog(c.id ? 'עריכת קוד' : 'קוד חדש', `${field('שם', 'name', c.name, 'text', 'required')}${field('ערך', 'value', c.value, 'text', 'dir="ltr" autocomplete="off"')}
+    <label class="f"><span>הערה (איפה הקוד נמצא / למי הוא)</span><textarea name="note">${esc(c.note)}</textarea></label>`,
+    async b => { await call('code_save', {id: c.id, app_id: c.app_id, name: val(b, 'name'), value: val(b, 'value'), note: val(b, 'note')}); toast('נשמר'); done(); },
+    {extra: c.id ? '<button class="btn danger" type="button" id="delCode">מחיקה</button>' : ''});
+  if (c.id) $('#delCode').onclick = async () => { if (!confirm('למחוק את הקוד?')) return; $('#dlg').close(); await call('code_delete', {id: c.id}); toast('נמחק'); done(); };
+}
+function editPerm(p, done) {
+  dialog(p.key ? 'עריכת הרשאה' : 'הרשאה חדשה', `${field('שם ההרשאה', 'label', p.label, 'text', 'required')}
+    ${field('מזהה (אנגלית – כך האפליקציה בודקת אותה)', 'key', p.key, 'text', (p.key ? 'readonly' : 'required pattern="[a-z0-9_-]+"') + ' dir="ltr"')}
+    <label class="row" style="gap:8px"><span class="switch"><input type="checkbox" name="def" ${p.default_on ? 'checked' : ''}><i></i></span> מותר לכולם כברירת מחדל</label>`,
+    async b => { await call('perm_save', {app_id: p.app_id, key: val(b, 'key'), label: val(b, 'label'), default_on: b.querySelector('[name=def]').checked}); toast('נשמר'); done(); },
+    {extra: p.key ? '<button class="btn danger" type="button" id="delPerm">מחיקה</button>' : ''});
+  if (p.key) $('#delPerm').onclick = async () => { if (!confirm('למחוק את ההרשאה?')) return; $('#dlg').close(); await call('perm_delete', {app_id: p.app_id, key: p.key}); done(); };
+}
+
+/* ---------- לקוחות ---------- */
+async function clientsPage() {
+  const d = await call('clients');
+  const appName = id => d.apps.find(a => a.id === id);
+  const soon = d.access.filter(x => x.until && !x.blocked && new Date(x.until) - Date.now() < 7 * DAY);
+  $('#main').innerHTML = `
+    <div class="row" style="margin-bottom:12px"><h2 style="margin:0;font-size:17px">לקוחות ומנויים</h2><span class="sp"></span>
+      <input type="text" id="q" placeholder="חיפוש…" style="max-width:200px"><button class="btn primary" id="newClient">+ לקוח</button></div>
+    ${soon.length ? `<div class="card" style="margin-bottom:14px;border-color:var(--warn)"><b>⚠ תוקף שמסתיים בקרוב או שפג</b>
+      ${soon.map(x => { const c = d.clients.find(c => c.id === x.client_id); const s = accessState(x);
+        return `<div class="row" style="margin-top:6px"><span>${esc(c?.name)} · ${esc(appName(x.app_id)?.name)}</span><span class="badge ${s.cls}">${s.t}</span>
+        <a class="btn sm" href="#apps/${esc(x.app_id)}">לחידוש</a></div>`; }).join('')}</div>` : ''}
+    <div class="grid" id="clist">${d.clients.map(c => { const acc = d.access.filter(x => x.client_id === c.id); return `
+      <div class="card" data-name="${esc((c.name + ' ' + c.phone).toLowerCase())}">
+        <div class="row"><b style="font-size:16px">${esc(c.name)}</b><span class="sp"></span><button class="ghost" data-edit="${c.id}">✎</button></div>
+        <div class="faint" dir="ltr" style="text-align:right">${esc([c.phone, c.email].filter(Boolean).join(' · '))}</div>
+        ${c.note ? `<div class="muted" style="font-size:13px;margin-top:4px">${esc(c.note)}</div>` : ''}
+        <div style="margin-top:10px">${acc.length ? acc.map(x => { const s = accessState(x); const a = appName(x.app_id);
+          return `<div class="row" style="padding:5px 0"><span style="width:10px;height:10px;border-radius:3px;background:${esc(a?.color)}"></span>
+            <a href="#apps/${esc(x.app_id)}">${esc(a?.name)}</a><span class="sp"></span><span class="badge ${s.cls}">${s.t}</span><span class="code" style="font-size:12px">${esc(x.pair_code)}</span></div>`; }).join('')
+          : '<span class="faint">אין גישה לאפליקציות</span>'}</div>
+      </div>`; }).join('') || '<div class="empty">אין לקוחות עדיין</div>'}</div>`;
+  $('#q').oninput = e => { const q = e.target.value.trim().toLowerCase(); document.querySelectorAll('#clist .card').forEach(c => c.classList.toggle('hidden', q && !c.dataset.name.includes(q))); };
+  const edit = c => dialog(c.id ? 'עריכת לקוח' : 'לקוח חדש', `${field('שם', 'name', c.name, 'text', 'required')}
+    <div class="two">${field('טלפון', 'phone', c.phone, 'text', 'dir="ltr"')}${field('מייל', 'email', c.email, 'text', 'dir="ltr"')}</div>
+    <label class="f"><span>הערות (תשלום, פרטים)</span><textarea name="note">${esc(c.note)}</textarea></label>`,
+    async b => { await call('client_save', {id: c.id, name: val(b, 'name'), phone: val(b, 'phone'), email: val(b, 'email'), note: val(b, 'note')}); toast('נשמר'); clientsPage(); },
+    {extra: c.id ? '<button class="btn danger" type="button" id="delC">מחיקה</button>' : ''});
+  $('#newClient').onclick = () => { edit({}); };
+  document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { const c = d.clients.find(x => x.id === b.dataset.edit); edit(c);
+    $('#delC').onclick = async () => { if (!confirm(`למחוק את ${c.name} וכל הגישות שלו?`)) return; $('#dlg').close(); await call('client_delete', {id: c.id}); clientsPage(); }; });
+}
+
+/* ---------- קודים והרשאות – ריכוז ---------- */
+async function codesPage() {
+  const d = await call('codes_all');
+  $('#main').innerHTML = `<h2 style="margin:0 0 12px;font-size:17px">כל הקודים וההרשאות</h2>
+    <div class="grid">${d.apps.map(a => { const cs = d.codes.filter(c => c.app_id === a.id), ps = d.perms.filter(p => p.app_id === a.id); return `
+      <div class="card"><div class="row"><span style="width:12px;height:12px;border-radius:4px;background:${esc(a.color)}"></span><b>${esc(a.name)}</b><span class="sp"></span>
+        <button class="btn sm" data-add="${esc(a.id)}">+ קוד</button></div>
+        ${cs.map(c => `<div class="row" style="padding:7px 0;border-bottom:1px solid var(--line)"><div style="flex:1"><div>${esc(c.name)}</div><div class="faint">${esc(c.note)}</div></div>
+          ${c.value ? `<span class="code">${esc(c.value)}</span><button class="ghost" data-copy="${esc(c.value)}">⧉</button>` : '<span class="badge b-warn">חסר</span>'}
+          <button class="ghost" data-ec="${c.id}">✎</button></div>`).join('') || '<div class="faint" style="padding:6px 0">אין קודים</div>'}
+        <div style="margin-top:8px">${ps.map(p => `<span class="badge ${p.default_on ? 'b-good' : 'b-info'}" style="margin:2px">${esc(p.label)}</span>`).join('') || '<span class="faint">אין הרשאות</span>'}
+          <a href="#apps/${esc(a.id)}" class="faint" style="margin-right:6px">ניהול ←</a></div>
+      </div>`; }).join('')}</div>`;
+  document.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => copy(b.dataset.copy));
+  document.querySelectorAll('[data-add]').forEach(b => b.onclick = () => editCode({app_id: b.dataset.add}, codesPage));
+  document.querySelectorAll('[data-ec]').forEach(b => b.onclick = () => editCode(d.codes.find(c => c.id === b.dataset.ec), codesPage));
+}
+
+/* ---------- הגדרות ---------- */
+function settingsPage() {
+  $('#main').innerHTML = `<div class="card" style="max-width:480px"><h2 style="margin:0 0 12px;font-size:17px">החלפת קוד מנהל</h2>
+    ${field('קוד חדש (לפחות 6 תווים)', 'nc', '', 'password', 'id="nc" autocomplete="new-password"')}${field('שוב', 'nc2', '', 'password', 'id="nc2" autocomplete="new-password"')}
+    <button class="btn primary" id="saveNc">החלפה</button></div>
+    <div class="card" style="max-width:480px;margin-top:14px"><h2 style="margin:0 0 8px;font-size:17px">איך זה עובד</h2>
+    <p class="muted" style="margin:0">כל אפליקציה מחוברת מדווחת ללוח כשנכנסים אליה ובודקת אם מותר להשתמש בה. אם אין אינטרנט היא ממשיכה לפי המצב האחרון. הורדות APK נספרות כשמורידים דרך כפתור ההורדה או "קישור הורדה".</p></div>`;
+  $('#saveNc').onclick = async () => { const a = $('#nc').value, b = $('#nc2').value; if (a !== b) return toast('הקודים לא זהים');
+    await call('set_admin_code', {new_code: a}); CODE = a; localStorage.setItem('hub.code', a); toast('הקוד הוחלף'); $('#nc').value = $('#nc2').value = ''; };
+}
+
+if (CODE) call('login').then(start).catch(() => logout()); else logout();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
