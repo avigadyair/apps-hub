@@ -104,8 +104,7 @@ pre.snip{background:var(--bg);border:1px solid var(--line);border-radius:10px;pa
   <div class="logo">▦</div>
   <h2 style="margin:0 0 4px">ניהול האפליקציות</h2>
   <p class="muted" style="margin:0 0 18px">הקלד את קוד המנהל</p>
-  <input id="loginCode" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="••••••••" style="text-align:center;font-size:22px;letter-spacing:4px;padding:12px;-webkit-text-security:disc" dir="ltr">
-  <label class="faint" style="display:block;margin-top:8px;cursor:pointer"><input type="checkbox" id="showCode"> הצגת הקוד</label>
+  <input id="loginCode" type="text" inputmode="numeric" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="קוד מנהל" style="text-align:center;font-size:22px;letter-spacing:3px;padding:12px">
   <button class="btn primary" id="loginBtn" style="width:100%;justify-content:center;margin-top:10px;padding:11px">כניסה</button>
   <div id="loginErr" style="color:var(--bad);margin-top:10px;min-height:22px"></div>
 </div>
@@ -167,12 +166,11 @@ function accessState(acc) {
 
 /* ---------- כניסה ---------- */
 async function login() {
-  CODE = $('#loginCode').value.trim(); $('#loginErr').textContent = '';
+  CODE = $('#loginCode').value.replace(/\s/g, ''); $('#loginErr').textContent = CODE ? 'בודק…' : 'יש להקליד קוד'; if (!CODE) return;
   try { await call('login'); localStorage.setItem('hub.code', CODE); start(); }
   catch (e) { $('#loginErr').textContent = e.message; }
 }
 function logout() { CODE = ''; localStorage.removeItem('hub.code'); $('#appView').classList.add('hidden'); $('#loginView').classList.remove('hidden'); setTimeout(() => $('#loginCode').focus(), 50); }
-$('#showCode').onchange = e => $('#loginCode').style.webkitTextSecurity = e.target.checked ? 'none' : 'disc';
 $('#loginBtn').onclick = login; $('#loginCode').onkeydown = e => e.key === 'Enter' && login();
 $('#logoutBtn').onclick = logout;
 $('#refreshBtn').onclick = () => route();
