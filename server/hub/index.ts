@@ -151,7 +151,10 @@ async function admin(body: any) {
       const row: any = { id: clean(p.id, 60).trim().toLowerCase().replace(/[^a-z0-9-]/g, "-") };
       if (!row.id) throw new Error("חסר מזהה");
       f.forEach((k) => p[k] !== undefined && (row[k] = p[k]));
-      return json(must(await db.from("hub_apps").upsert(row).select().single()));
+      const { data: ex } = await db.from("hub_apps").select("id").eq("id", row.id).maybeSingle();
+      if (ex) return json(must(await db.from("hub_apps").update(row).eq("id", row.id).select().single()));
+      if (!row.name) throw new Error("חסר שם");
+      return json(must(await db.from("hub_apps").insert(row).select().single()));
     }
     case "app_delete": must(await db.from("hub_apps").delete().eq("id", clean(p.id, 60))); return json({ ok: true });
 
