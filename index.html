@@ -171,7 +171,7 @@ async function login() {
   catch (e) { $('#loginErr').textContent = e.message; }
 }
 function logout() { CODE = ''; localStorage.removeItem('hub.code'); $('#appView').classList.add('hidden'); $('#loginView').classList.remove('hidden'); setTimeout(() => $('#loginCode').focus(), 50); }
-$('#loginBtn').onclick = login; $('#loginCode').onkeydown = e => e.key === 'Enter' && login();
+$('#loginBtn').onclick = login; $('#loginCode').onkeydown = e => { if (e.key === 'Enter') login(); };
 $('#logoutBtn').onclick = logout;
 $('#refreshBtn').onclick = () => route();
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => { location.hash = b.dataset.tab; });
